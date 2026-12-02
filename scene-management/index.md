@@ -11,9 +11,6 @@ title: 场景管理
 
 - 后台菜单：运营工具 → 场景管理（一级菜单）。
 - [场景管理：列表与编辑](https://hdddong.github.io/LUCKY/admin/#menu=m11-8)
-- [短信配置：场景枚举](https://hdddong.github.io/LUCKY/admin/#menu=m11-1-1)
-- [站内信配置：场景枚举](https://hdddong.github.io/LUCKY/admin/#menu=m11-1-4)
-- [推送配置：场景枚举](https://hdddong.github.io/LUCKY/admin/#menu=m11-1-3)
 - 场景来源：[消息聚合需求明细 · 工作表1](https://docs.google.com/spreadsheets/d/17i5aVmJNYub0FRUlSG2EIAnsof0PL2nsubvme5Jip2U/edit?gid=0#gid=0)。首期纳入事件/条件列未标底色的 14 个场景。按最新要求排除阶梯充值的“首充”和“2-X”；灰底的充值失败、提现待审核、对刷告警、大额盈利告警也暂不纳入。
 
 ## 列表
