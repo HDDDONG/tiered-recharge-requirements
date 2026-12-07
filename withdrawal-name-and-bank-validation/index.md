@@ -11,8 +11,8 @@ title: 受限银行的提现与绑卡校验
 
 | 场景 | 处理方式 | 英文 Toast（en-IN） |
 | --- | --- | --- |
-| 使用已绑定的受限银行卡提现 | 阻止本次提现，保留原有绑定 | Use another bank to withdraw. |
-| 新绑定受限银行的账户 | 阻止绑定，不新增绑定记录 | Link an account with another bank. |
+| 使用已绑定的受限银行卡提现 | 阻止本次提现，保留原有绑定 | Withdrawals to this bank are unavailable. Choose another bank. |
+| 新绑定受限银行的账户 | 阻止绑定，不新增绑定记录 | You can’t link an account with this bank. Choose another bank. |
 
 校验命中时显示对应的 Toast。所选银行未受限时，继续原有提现或绑卡流程。
 
