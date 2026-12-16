@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>游戏分流泳道图 · IN02</title>
+
+<style>
+:root {
+  --background: #fff;
+  --foreground: #1a1c1f;
+  --red: #e02e2a;
+  --viz-series-1: #339cff;
+  --viz-series-2: #f3883b;
+  --viz-series-3: #5dc977;
+  --viz-series-5: #9b79ec;
+  --viz-series-6: #3ab9b1;
+}
+body { margin: 0; background: var(--background); }
+#route-page { box-sizing: border-box; }
+#route-page.embedded { padding: 0; }
+#route-page.embedded .page-top { display: none; }
+#route-page.embedded .guide { margin: 0 0 12px; }
+@media (prefers-color-scheme: dark) {
+  #route-page:not(.embedded) {
+    --background: #181818;
+    --foreground: #fff;
+    --red: #ff6764;
+    --viz-series-1: #83c3ff;
+    --viz-series-2: #f59a56;
+    --viz-series-3: #74d58b;
+    --viz-series-5: #aa91ef;
+    --viz-series-6: #5acbc2;
+    background:var(--background);
+  }
+}
+
+#route-page{
+  --p:var(--viz-series-5);--q:var(--viz-series-6);--b:var(--viz-series-1);
+  --g:var(--viz-series-3);--a:var(--viz-series-2);--e:var(--red);
+  --fine:color-mix(in srgb,var(--foreground) 11%,var(--background));
+  --soft:color-mix(in srgb,var(--foreground) 72%,var(--background));
+  --page-gap:clamp(12px,2.3vw,38px);
+  margin:0 auto;max-width:1440px;color:var(--foreground);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+  padding:var(--page-gap);
+}
+#route-page *{box-sizing:border-box}
+#route-page .page-top,#route-page .guide,#route-page .context,#route-page .line-key{display:flex;align-items:center;flex-wrap:wrap}
+#route-page .page-top,#route-page .guide{justify-content:space-between;gap:14px}
+#route-page .context{font-size:12px;gap:10px;color:var(--soft);line-height:18px}
+#route-page .context strong{color:color-mix(in srgb,var(--b) 72%,var(--foreground));font-weight:650;letter-spacing:.09em}
+#route-page .context span:before{content:"/";opacity:.5;margin-right:10px}
+#route-page h1{font-size:clamp(22px,2.2vw,30px);font-weight:650;letter-spacing:.015em;line-height:1.25;margin:7px 0 0}
+#route-page .guide{color:var(--soft);font-size:13px;margin:22px 0 14px;line-height:1.6}
+#route-page .pending b{margin-right:9px;color:color-mix(in srgb,var(--a) 65%,var(--foreground));font-weight:600}
+#route-page .line-key{gap:17px}
+#route-page .line-key span{display:flex;align-items:center;gap:7px}
+#route-page .line-key span:before{content:"";display:inline-block;width:23px;border-top:2px solid var(--b)}
+#route-page .line-key span:nth-child(2):before{border-color:var(--p)}
+#route-page .line-key span:nth-child(3):before{border-color:var(--q)}
+#route-page .line-key span:nth-child(4):before{border-top:2px dashed var(--a)}
+#route-page .pool{border:1px solid var(--fine);background:var(--background);border-radius:13px}
+#route-page .four{display:grid;grid-template-columns:22fr 21fr 38fr 19fr}
+#route-page .ops{--c:var(--p)}
+#route-page .front{--c:var(--q)}
+#route-page .service{--c:var(--b)}
+#route-page .vendor{--c:var(--g)}
+#route-page .lane-titles{position:sticky;top:0;z-index:4;border-radius:12px 12px 0 0;overflow:hidden;border-bottom:1px solid var(--fine);background:var(--background)}
+#route-page .lane-titles h2{
+  display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;
+  font-size:clamp(15px,1.24vw,18px);font-weight:600;line-height:1.35;letter-spacing:.025em;margin:0;
+  color:color-mix(in srgb,var(--c) 57%,var(--foreground));
+  background:color-mix(in srgb,var(--c) 11%,var(--background));
+  border-top:3px solid color-mix(in srgb,var(--c) 74%,var(--background))
+}
+#route-page .lane-titles svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#route-page .lanes{position:relative;border-radius:0 0 12px 12px;overflow:hidden}
+#route-page .lane{position:relative;min-width:0;background:color-mix(in srgb,var(--c) 2.5%,var(--background))}
+#route-page .lane+.lane,#route-page .lane-titles h2+h2{border-left:1px solid var(--fine)}
+#route-page .lane.vendor:before,#route-page .lane.front:before{
+  content:"";position:absolute;top:0;bottom:0;left:50%;
+  border-left:1px dashed color-mix(in srgb,var(--c) 26%,var(--background))
+}
+#route-page .links,#route-page .payloads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#route-page .links{z-index:1;overflow:visible}
+#route-page .payloads{z-index:3}
+#route-page .step{
+  --paint:var(--c);position:absolute;
+  left:50%;transform:translate(-50%,-50%);width:78%;max-width:225px;
+  background:color-mix(in srgb,var(--paint) 1%,var(--background));
+  border:1px solid color-mix(in srgb,var(--paint) 38%,var(--background));
+  font-size:clamp(13px,1.1vw,15px);font-weight:600;line-height:1.38;
+  text-align:center;text-wrap:balance;z-index:2;border-radius:9px;padding:7px 5px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;
+  min-height:40px;overflow-wrap:anywhere;
+}
+#route-page .service .step{width:63%;max-width:320px}
+#route-page .ops .step{width:85%;max-width:250px}
+#route-page .ops .prereq{width:46%;padding-inline:3px}
+#route-page .ops .prereq:first-child{left:25.5%}
+#route-page .ops .prereq:nth-child(2){left:74.5%}
+#route-page .ops .prereq span{font-size:clamp(13px,1.04vw,15px)}
+#route-page .step small{display:block;font-size:clamp(12px,.96vw,13px);line-height:1.4;color:var(--soft);font-weight:400}
+#route-page .step.em,#route-page .step.warn,#route-page .step.fail,#route-page .step.pass{
+  background:color-mix(in srgb,var(--paint) 9%,var(--background));
+  border-color:color-mix(in srgb,var(--paint) 62%,var(--background));
+  color:color-mix(in srgb,var(--paint) 56%,var(--foreground))
+}
+#route-page .step.warn{--paint:var(--a)}
+#route-page .step.fail{--paint:var(--e)}
+#route-page .step.pass{--paint:var(--g)}
+#route-page .step.pass,#route-page .step.fail{border-radius:28px}
+#route-page .service .step.wide{width:84%;max-width:395px}
+#route-page .service .step.branch{width:38%;min-height:52px;padding-inline:4px;max-width:200px}
+#route-page .service .step.entry{left:29%;width:51%}
+#route-page .service .step.direct{left:76%;width:36%;--paint:var(--q)}
+#route-page .step.left{left:23%}
+#route-page .step.right{left:73%}
+#route-page .step.decision{border-radius:16px}
+#route-page .edge-label{
+  position:absolute;transform:translate(-50%,-50%);font-size:clamp(11px,.96vw,13px);
+  line-height:1.25;font-weight:500;white-space:nowrap;text-align:center;padding:1px 4px;
+  border-radius:4px;background:var(--background);color:color-mix(in srgb,var(--paint) 61%,var(--foreground))
+}
+@media(min-width:1011px) and (max-width:1160px){
+  #route-page .service [data-step="type"]{width:54%}
+  #route-page .service .step[data-step="launch"]{width:77%}
+}
+@media(max-width:1050px){
+  #route-page .step{padding-inline:4px}
+  #route-page .guide{font-size:12px}
+}
+@media(max-width:1010px){
+  #route-page .ops .step.prereq{width:85%;left:50%}
+  #route-page .ops .step.prereq span{font-size:inherit}
+}
+@media(max-width:780px){
+  #route-page{padding:10px}
+  #route-page .lane-titles h2{font-size:13px;min-height:48px;gap:4px}
+  #route-page .lane-titles svg{width:16px;height:16px}
+  #route-page .step{padding:6px 3px;font-size:12px;min-height:40px}
+  #route-page .step small{font-size:11px}
+  #route-page .guide{gap:8px;margin:14px 1px 10px}
+  #route-page .line-key{gap:10px}
+  #route-page .service .step{width:78%}
+  #route-page .step.decision{border-radius:10px}
+  #route-page .edge-label{padding:1px 2px}
+}
+@media(max-width:540px){
+  #route-page{padding:12px 4px}
+  #route-page .page-top,#route-page .guide{padding:0 6px}
+  #route-page .lane-titles h2{flex-direction:column;min-height:66px;font-size:11.5px;letter-spacing:0;text-align:center;line-height:1.25;gap:3px}
+  #route-page .lane-titles h2:first-child span{max-width:46px}
+  #route-page .lane-titles svg{width:15px;height:15px}
+  #route-page .step{font-size:11.5px;line-height:1.35;gap:3px;padding:7px 2px;border-radius:7px;width:82%}
+  #route-page .step.pass,#route-page .step.fail{border-radius:12px}
+  #route-page .step small{font-size:11px;line-height:1.27}
+  #route-page .ops .step{width:93%}
+  #route-page .front .step{width:85%}
+  #route-page .service .step.branch{width:36%;line-height:1.3;padding-inline:1px;min-height:62px}
+  #route-page .step.left{left:22%}
+  #route-page .step.right{left:73%}
+  #route-page .line-key{font-size:11px;gap:6px}
+  #route-page .line-key span{gap:5px}
+  #route-page .line-key span:before{width:14px}
+  #route-page .edge-label{font-size:11px}
+}
+@media print{
+  #route-page{padding:2px;print-color-adjust:exact}
+  #route-page .lane-titles{position:relative}
+}
+</style>
+</head>
+<body>
+<main id="route-page">
+  <header class="page-top">
+    <div>
+      <div class="context"><strong>IN02</strong><span>游戏管理</span><span>讨论稿</span></div>
+      <h1>游戏分流泳道图</h1>
+    </div>
+  </header>
+  <div class="guide">
+    <div class="line-key"><span>主流程</span><span>后台配置</span><span>游戏直连</span><span>兜底与回退</span></div>
+    <div class="pending"><b>待确认</b>每次点击游戏入口时，由业务服务实时读取用户属性</div>
+  </div>
+  <section class="pool" aria-label="游戏配置与启动流程">
+    <div class="lane-titles four">
+      <h2 class="ops">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9m4 0h5M3 12h4m4 0h10M3 18h10m4 0h4"/><circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg>
+        <span>运营后台配置</span>
+      </h2>
+      <h2 class="front">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></svg>
+        <span>用户前台</span>
+      </h2>
+      <h2 class="service">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h1m-1 11h1M12 10v4"/></svg>
+        <span>业务服务</span>
+      </h2>
+      <h2 class="vendor">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h6q4-2 5 3l2 8q-1 4-4 1l-3-3H9l-3 3q-3 3-4-1l2-8q1-5 5-3M6 11h4M8 9v4M15 11h.2M18 9h.2"/></svg>
+        <span>游戏厂商</span>
+      </h2>
+    </div>
+    <div class="lanes four">
+      <section class="lane ops" aria-label="运营后台配置"></section>
+      <section class="lane front" aria-label="用户前台"></section>
+      <section class="lane service" aria-label="业务服务"></section>
+      <section class="lane vendor" aria-label="游戏厂商"></section>
+      <svg class="links" aria-hidden="true"></svg>
+      <div class="payloads" aria-hidden="true"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(()=>{
+  const page=document.getElementById('route-page');
+  const board=page.querySelector('.lanes');
+  const svg=board.querySelector('.links');
+  const labels=board.querySelector('.payloads');
+  const lanes=[...board.querySelectorAll('.lane')];
+  const ns='http://www.w3.org/2000/svg';
+  let compact,small;
+  const steps=new Map();
+  function step(id,lane,kind,title,...details){
+    const item=document.createElement('div');
+    item.className='step '+kind;
+    item.dataset.step=id;
+    const head=document.createElement('span');
+    head.textContent=title;
+    item.append(head);
+    for(const text of details.filter(Boolean)){
+      const detail=document.createElement('small');
+      detail.textContent=text;
+      item.append(detail);
+    }
+    lanes[lane].append(item);
+    steps.set(id,item);
+  }
+  function contents(){
+    compact=window.innerWidth<=1010;
+    small=window.innerWidth<=540;
+    steps.clear();
+    lanes.forEach(l=>l.replaceChildren());
+    step('entry',0,'prereq',small?'创建入口':'创建游戏入口',small?'图文、状态':'名称、图、状态','自增入口 ID');
+    step('catalog',0,'prereq','维护游戏列表','游戏厂商','游戏 ID');
+    step('link',0,'',small?'关联展示位':'关联标签或分类',small?'标签或分类':'按 APPID 设置展示位置',small?'APPID + 类型值':'关联入口 ID 或游戏 ID');
+    step('policy',0,'',small?'配置分流':'配置分流规则',small?'按 APPID':'按 APPID 设默认厂商',small?'默认厂商与条件':'设置条件和目标厂商');
+    step('mapping',0,'',small?'配置映射':'配置游戏映射','入口 ID + 厂商',small?'绑定游戏 ID':'绑定游戏列表中的 ID');
+    step('lobby',1,'',small?'打开大厅':'打开游戏大厅',compact?'APPID':'');
+    step('positions',2,'','查标签或分类关联','按当前 APPID');
+    step('assets',2,'',small?'读取展示资料':'按入口 ID 或游戏 ID 读取资料','已开启的入口或直连游戏');
+    step('show',1,'',small?'展示游戏':'展示入口或直连游戏','名称、图片');
+    step('click',1,'em',small?'点击游戏':'点击入口或直连游戏','关联类型',compact?'APPID + 登录凭证':'',compact?'入口 ID 或游戏 ID':'');
+    step('type',2,'em decision','判断关联类型',small?'':'按标签或分类的关联配置');
+    step('attrs',2,'em entry',small?'入口分流':'游戏入口分流',small?'读取用户属性':'按登录身份读取用户属性',compact?'累充、余额':'累充、余额、充提差、提充比',compact?'充提差、提充比':'');
+    step('check',2,'em direct','游戏直连',small?'校验游戏 ID':'校验游戏 ID 和厂商','跳过分流和映射');
+    step('rule',2,'em wide decision',small?'有启用的独立规则？':'当前 APPID 有启用的独立规则？');
+    step('defaultRule',2,'left branch warn','APPID 101','全平台兜底');
+    step('ownRule',2,'right branch em',small?'独立规则':'使用独立规则',small?'本包':'按当前 APPID');
+    step('conditions',2,'wide',small?'顺序匹配条件':'按顺序匹配用户条件',small?'优先取首条命中':'取首条命中的厂商，未命中用本规则默认厂商');
+    step('lookup',2,'wide em',small?'查游戏映射':'查询游戏映射','入口 ID + 厂商');
+    step('hitGame',2,'right branch em decision',small?'目标厂商':'命中厂商',small?'可用？':'映射可用？');
+    step('defaultGame',2,'left branch warn decision',small?'默认厂商':'本规则默认厂商',small?'可用？':'映射可用？');
+    step('fail',1,'fail',small?'未配置':'提示「未配置」',small?'默认映射不可用':'结束请求');
+    step('launch',2,'em wide',small?'请求启动游戏':'按实际游戏 ID 请求启动',small?'实际游戏 ID':'沿用现有厂商接口');
+    step('accept',3,'',small?'启动':'启动对应游戏',compact?'厂商参数':'');
+    step('reply',3,'',small?'返回':'返回启动结果',small?'启动结果':'');
+    step('return',2,'','返回启动信息',small?'记录归实际游戏 ID':'游戏记录归属实际游戏 ID');
+    step('enter',1,'pass','进入游戏');
+  }
+
+  // A request or response shares a row across lanes. Configuration precedes its first read.
+  function layout(){
+    const heights=new Map([...steps].map(([id,node])=>[id,node.getBoundingClientRect().height]));
+    const gap=small?24:21;
+    const inset=small?12:16;
+    let y=0;
+    function row(space,...ids){
+      const h=Math.max(...ids.map(id=>heights.get(id)));
+      y+=space;
+      for(const id of ids)steps.get(id).style.top=(y+h/2)+'px';
+      y+=h;
+    }
+    if(compact){
+      row(inset,'entry');
+      row(10,'catalog');
+    }else{
+      row(inset,'entry','catalog');
+    }
+    row(gap,'link');
+    row(gap,'lobby','positions');
+    row(gap,'show','assets');
+    row(gap,'click','type');
+    row(32,'policy','attrs','check');
+    row(gap,'rule');
+    row(32,'defaultRule','ownRule');
+    row(gap,'mapping','conditions');
+    row(gap,'lookup');
+    row(small?48:34,'fail','defaultGame','hitGame');
+    row(44,'launch','accept');
+    row(gap,'enter','return','reply');
+    board.style.height=Math.ceil(y+inset)+'px';
+  }
+  function draw(){
+    layout();
+    const b=board.getBoundingClientRect();
+    if(!b.width)return;
+    const box={};
+    for(const [key,el] of steps){
+      const r=el.getBoundingClientRect();
+      box[key]={x:r.x-b.x+r.width/2,y:r.y-b.y+r.height/2,l:r.left-b.left,r:r.right-b.left,t:r.top-b.top,b:r.bottom-b.top};
+    }
+    svg.replaceChildren();labels.replaceChildren();
+    function shape(tag,attrs,parent=svg){
+      const el=document.createElementNS(ns,tag);
+      for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+      parent.append(el);
+      return el;
+    }
+    const defs=shape('defs',{});
+    const colors={};
+    for(const c of ['p','b','a','e','g','q']){
+      colors[c]='color-mix(in srgb,var(--'+c+') 72%,var(--foreground))';
+      const marker=shape('marker',{id:'to-'+c,markerWidth:10,markerHeight:10,markerUnits:'userSpaceOnUse',refX:8,refY:5,orient:'auto'},defs);
+      shape('path',{d:small?'M4 2.5L8 5L4 7.5':'M2 1.5L8 5L2 8.5',stroke:colors[c],fill:'none','stroke-linecap':'round','stroke-linejoin':'round','stroke-width':1.5},marker);
+    }
+    function edge(pts,c){
+      const d=pts.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(' ');
+      shape('path',{d,stroke:colors[c],fill:'none','stroke-width':small?1.25:1.55,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':c==='a'||c==='e'?'4 4':'none','marker-end':'url(#to-'+c+')'});
+    }
+    function note(x,y,label,c){
+      if(!label)return;
+      const el=document.createElement('span');
+      el.className='edge-label';
+      el.textContent=label;
+      el.style.setProperty('--paint','var(--'+c+')');
+      el.style.left=x+'px';el.style.top=y+'px';
+      labels.append(el);
+    }
+    function across(source,target,c,text,second){
+      const s=box[source],t=box[target],right=s.x<t.x;
+      const x1=right?s.r+1:s.l-1,x2=right?t.l-2:t.r+2;
+      edge([[x1,s.y],[x2,t.y]],c);
+      const mid=(x1+x2)/2;
+      note(mid,s.y-13,text,c);
+      note(mid,s.y+13,second,c);
+    }
+    function down(source,target,c='b',text=''){
+      const s=box[source],t=box[target];
+      const center=s.r-s.l<t.r-t.l?s.x:t.x;
+      const x=Math.max(s.l+5,t.l+5,Math.min(s.r-5,t.r-5,center));
+      edge([[x,s.b+1],[x,t.t-2]],c);
+      if(!text)return;
+      const end=source==='lookup'?box.hitGame.t:t.t;
+      const dx=text.length===1?(small?10:15):(compact?24:40);
+      const stagger=small&&source==='lookup'?(x>s.x?-10:10):0;
+      note(x+(x>s.x?-1:1)*dx,(s.b+end)/2+stagger,text,c);
+    }
+    function merge(source,target,c,text){
+      const s=box[source],t=box[target];
+      const y=(s.b+t.t)/2;
+      edge([[s.x,s.b+1],[s.x,t.t-2]],c);
+      if(text)note(s.x+(s.x<t.x?1:-1)*(small?15:21),y+(window.innerWidth<320?(s.x<t.x?-10:10):-2),text,c);
+    }
+
+    // Association data and the user's lobby request are independent inputs to the query.
+    const {entry,link,positions,policy,mapping,check,launch,accept}=box;
+    if(compact){
+      const rail=Math.max(1.5,entry.l/3);
+      edge([[entry.l-1,entry.y],[rail,entry.y],[rail,link.t-14],[link.x*.6,link.t-14],[link.x*.6,link.t-2]],'p');
+      down('catalog','link','p');
+    }else{
+      down('entry','link','p');
+      down('catalog','link','p');
+    }
+    edge([[link.r+1,link.y],[positions.x,link.y],[positions.x,positions.t-2]],'p');
+    note((link.r+positions.x)/2,link.y-14,small?'关联配置':'APPID + 关联类型 + 类型值','p');
+    down('link','policy','p');
+    if(!small)note(link.x+(compact?35:48),(link.b+policy.t)/2,compact?'关联入口':'关联游戏入口','p');
+    down('policy','mapping','p');
+
+    function config(s,t,label){
+      const turn=small?box.lobby.l+5:box.lobby.x;
+      edge([[s.r+1,s.y],[turn,s.y],[turn,t.y],[t.l-2,t.y]],'p');
+      note((turn+t.l)/2,t.y-13,label,'p');
+    }
+    config(policy,box.rule,compact?'分流规则':'按 APPID 读取规则');
+    config(mapping,box.lookup,compact?'游戏映射':'查找对应的游戏 ID');
+
+    across('lobby','positions','b',compact?'':'APPID');
+    down('positions','assets');
+    across('assets','show','b',compact?'':'展示列表');
+    down('show','click');
+    across('click','type','b',compact?'':'APPID + 登录凭证',compact?'':'入口 ID 或游戏 ID');
+    down('type','attrs','b',small?'':'入口 ID');
+    down('type','check','q',small?'':'游戏 ID');
+    down('attrs','rule');
+    down('rule','defaultRule','a','无');
+    down('rule','ownRule','b','有');
+    merge('defaultRule','conditions','a');
+    merge('ownRule','conditions','b');
+    down('conditions','lookup');
+    down('lookup','defaultGame','a',compact?'未命中':'条件未命中');
+    down('lookup','hitGame','b',compact?'命中':'条件命中');
+    across('hitGame','defaultGame','a',compact?'否':'不可用');
+    across('defaultGame','fail','e',small?'':window.innerWidth<1400?'否':'不可用');
+    merge('defaultGame','launch','a','可用');
+    merge('hitGame','launch','b','可用');
+
+    // A direct association supplies its own game ID, bypassing rules and mapping.
+    const service=lanes[2].getBoundingClientRect();
+    const bypass=service.right-b.left-Math.max(3,service.width*.026);
+    const port=launch.r-(small?7:14), turn=launch.t-17;
+    edge([[check.r+1,check.y],[bypass,check.y],[bypass,turn],[port,turn],[port,launch.t-2]],'q');
+    if(!compact)note((port+bypass)/2,turn-13,'游戏 ID','q');
+    across('launch','accept','b',compact?'':accept.l-launch.r>94?'厂商启动参数':'启动参数');
+    down('accept','reply','g');
+    across('reply','return','b',compact?'':'启动结果');
+    across('return','enter','b',compact?'':'启动信息');
+  }
+  if(window.frameElement?.id==='game-flow'){
+    page.classList.add('embedded');
+    new ResizeObserver(()=>{
+      window.frameElement.height=Math.ceil(page.getBoundingClientRect().height);
+    }).observe(page);
+  }
+  contents();
+  draw();
+  new ResizeObserver(()=>{
+    if(compact!==(window.innerWidth<=1010)||small!==(window.innerWidth<=540))contents();
+    draw();
+  }).observe(board);
+  document.fonts.ready.then(draw);
+  window.addEventListener('beforeprint',draw);
+  window.addEventListener('afterprint',draw);
+})();
+</script>
+</body>
+</html>
