@@ -263,7 +263,7 @@ body { margin: 0; background: var(--background); }
     step('rule',2,'em wide decision',small?'有启用的独立规则？':'当前 APPID 有启用的独立规则？');
     step('defaultRule',2,'left branch warn','APPID 101','全平台兜底');
     step('ownRule',2,'right branch em',small?'独立规则':'使用独立规则',small?'本包':'按当前 APPID');
-    step('conditions',2,'wide',small?'顺序匹配条件':'按顺序匹配用户条件',small?'优先取首条命中':'取首条命中的厂商，未命中用本规则默认厂商');
+    step('conditions',2,'wide',small?'顺序匹配条件':'按顺序匹配用户条件',small?'区间含两端':'四项条件均支持单值比较和区间匹配（含两端）',small?'取首条命中':'取首个命中组的厂商，均未命中用本规则默认厂商');
     step('lookup',2,'wide em',small?'查游戏映射':'查询游戏映射','入口 ID + 厂商');
     step('hitGame',2,'right branch em decision',small?'目标厂商':'命中厂商',small?'可用？':'映射可用？');
     step('defaultGame',2,'left branch warn decision',small?'默认厂商':'本规则默认厂商',small?'可用？':'映射可用？');
