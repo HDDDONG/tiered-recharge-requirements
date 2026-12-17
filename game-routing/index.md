@@ -7,9 +7,9 @@ title: 游戏入口与厂商分流
 
 同一入口可接入多家厂商。运营按包决定展示位置，业务服务在用户点击时选择厂商。**切换厂商不改变大厅名称和图片，游戏记录归实际进入的游戏 ID。**
 
-[打开游戏分流原型](https://hdddong.github.io/LUCKY/admin/#menu=m8-13)　[模拟进入游戏](https://hdddong.github.io/LUCKY/admin/#menu=m8-15&preview=1&entry=30001&pkg=101)
+[打开游戏分流原型](https://hdddong.github.io/LUCKY/admin/#menu=m8-13)
 
-原型使用演示数据，修改仅保存在当前标签页。模拟进入可查看命中的厂商和游戏 ID，不会启动真实游戏。
+原型使用演示数据，修改仅保存在当前标签页。
 
 ## 一、运营配置、用户操作与传参
 
