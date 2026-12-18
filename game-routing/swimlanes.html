@@ -251,7 +251,7 @@ body { margin: 0; background: var(--background); }
     step('catalog',0,'prereq','维护游戏列表','游戏厂商','游戏 ID');
     step('link',0,'',small?'关联展示位':'关联标签或分类',small?'标签或分类':'按 APPID 设置展示位置',small?'APPID + 类型值':'关联入口 ID 或游戏 ID');
     step('policy',0,'',small?'配置分流':'配置分流规则',small?'按 APPID':'按 APPID 设默认厂商',small?'默认厂商与条件':'设置条件和目标厂商');
-    step('mapping',0,'',small?'配置映射':'配置游戏映射','入口 ID + 厂商',small?'绑定游戏 ID':'绑定游戏列表中的 ID');
+    step('mapping',0,'',small?'游戏映射表':'游戏映射表（本期暂不开发）',small?'本期暂不开发':'入口 ID + 厂商',small?'仅供演示':'绑定游戏 ID，仅供演示');
     step('lobby',1,'',small?'打开大厅':'打开游戏大厅',compact?'APPID':'');
     step('positions',2,'','查标签或分类关联','按当前 APPID');
     step('assets',2,'',small?'读取展示资料':'按入口 ID 或游戏 ID 读取资料','已开启的入口或直连游戏');
@@ -264,7 +264,7 @@ body { margin: 0; background: var(--background); }
     step('defaultRule',2,'left branch warn','APPID 101','全平台兜底');
     step('ownRule',2,'right branch em',small?'独立规则':'使用独立规则',small?'本包':'按当前 APPID');
     step('conditions',2,'wide',small?'顺序匹配条件':'按顺序匹配用户条件',small?'区间含两端':'四项条件均支持单值比较和区间匹配（含两端）',small?'取首条命中':'取首个命中组的厂商，均未命中用本规则默认厂商');
-    step('lookup',2,'wide em',small?'查游戏映射':'查询游戏映射','入口 ID + 厂商');
+    step('lookup',2,'wide em',small?'模拟查映射':'查询游戏映射（仅演示）','入口 ID + 厂商');
     step('hitGame',2,'right branch em decision',small?'目标厂商':'命中厂商',small?'可用？':'映射可用？');
     step('defaultGame',2,'left branch warn decision',small?'默认厂商':'本规则默认厂商',small?'可用？':'映射可用？');
     step('fail',1,'fail',small?'未配置':'提示「未配置」',small?'默认映射不可用':'结束请求');
