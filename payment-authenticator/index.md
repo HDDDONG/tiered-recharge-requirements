@@ -3,6 +3,27 @@ layout: default
 title: 支付中台身份验证器
 ---
 
+<style>
+main a { display: inline-block; }
+main h2 { scroll-margin-top: 16px; }
+main blockquote { margin: 12px 0; padding: 12px 16px; background: #fff9e9; border-left: 3px solid #deb254; }
+main blockquote p { margin: 0; }
+main th, main td:first-child { min-width: 4em; }
+@media (min-width: 1000px) {
+  main table { display: table; }
+  main th, main td:first-child { white-space: nowrap; }
+}
+@media (max-width: 700px) {
+  main th, main td { padding: 8px; }
+  main table:has(td code) :is(thead, tbody) { display: block; }
+  main table:has(td code) tr { display: grid; grid-template-columns: 1.6fr 1fr 1.4fr; }
+  main table:has(td code) th:last-child { display: none; }
+  main td:has(code) { grid-column: 1 / -1; background: #f8fafc; color: #4a5e77; overflow-wrap: anywhere; }
+  main td:has(code)::before { content: "字典编码　"; }
+  main td code { font-size: 13px; }
+}
+</style>
+
 # 支付中台身份验证器
 
 支付中台的管理员和运营人员都要绑定身份验证器。本期只涉及后台登录和账号管理。
