@@ -121,6 +121,11 @@ body { margin: 0; background: var(--background); }
 #route-page .step.left{left:23%}
 #route-page .step.right{left:73%}
 #route-page .step.decision{border-radius:16px}
+#route-page .service .step[data-step="remaining"]{left:34%;width:56%;max-width:290px}
+@media(max-width:540px){
+  #route-page .service .step[data-step="remaining"]{width:59%;left:36%}
+  #route-page .front .step[data-step="fail"]{width:78%}
+}
 #route-page .edge-label{
   position:absolute;transform:translate(-50%,-50%);font-size:clamp(11px,.96vw,13px);
   line-height:1.25;font-weight:500;white-space:nowrap;text-align:center;padding:1px 4px;
@@ -267,7 +272,8 @@ body { margin: 0; background: var(--background); }
     step('lookup',2,'wide em',small?'查询映射':'查询游戏映射','入口 ID + 厂商');
     step('hitGame',2,'right branch em decision',small?'目标厂商':'命中厂商',small?'可用？':'映射可用？');
     step('defaultGame',2,'left branch warn decision',small?'默认厂商':'本规则默认厂商',small?'可用？':'映射可用？');
-    step('fail',1,'fail',small?'未配置':'提示「未配置」',small?'默认映射不可用':'结束请求');
+    step('remaining',2,'warn decision',small?'按组序查找':compact?'按启用组顺序查找':'按本规则的启用组顺序查找',small?'本规则启用组':compact?'仅查本规则，忽略用户条件':'从第一组开始，忽略用户条件',small?'忽略用户条件':compact?'厂商去重，取首个可用游戏':'跳过已查厂商，取首个可用游戏',small?'厂商去重':'');
+    step('fail',1,'fail',small?'游戏不可用':'提示游戏不可用',small?'结束请求':'结束请求，不调用厂商');
     step('launch',2,'em wide',small?'请求启动游戏':'按实际游戏 ID 请求启动',small?'实际游戏 ID':'沿用现有厂商接口');
     step('accept',3,'',small?'启动':'启动对应游戏',compact?'厂商参数':'');
     step('reply',3,'',small?'返回':'返回启动结果',small?'启动结果':'');
@@ -302,7 +308,8 @@ body { margin: 0; background: var(--background); }
     row(32,'defaultRule','ownRule');
     row(gap,'mapping','conditions');
     row(gap,'lookup');
-    row(small?48:34,'fail','defaultGame','hitGame');
+    row(small?48:34,'defaultGame','hitGame');
+    row(48,'fail','remaining');
     row(44,'launch','accept');
     row(gap,'enter','return','reply');
     board.style.height=Math.ceil(y+inset)+'px';
@@ -409,9 +416,18 @@ body { margin: 0; background: var(--background); }
     down('lookup','defaultGame','a',compact?'未命中':'条件未命中');
     down('lookup','hitGame','b',compact?'命中':'条件命中');
     across('hitGame','defaultGame','a',compact?'否':'不可用');
-    across('defaultGame','fail','e',small?'':window.innerWidth<1400?'否':'不可用');
-    merge('defaultGame','launch','a','可用');
-    merge('hitGame','launch','b','可用');
+    const {defaultGame,hitGame,remaining}=box;
+    const retryX=defaultGame.x-(defaultGame.r-defaultGame.l)*.15;
+    const successX=defaultGame.r-(small?6:12);
+    const joinY=(defaultGame.b+remaining.t)/2;
+    edge([[retryX,defaultGame.b+1],[retryX,remaining.t-2]],'a');
+    note(retryX-(small?10:25),joinY,small?'否':'不可用','a');
+    edge([[hitGame.x,hitGame.b+1],[hitGame.x,launch.t-2]],'b');
+    note(hitGame.x+(small?12:22),joinY,small?'是':'可用','b');
+    edge([[successX,defaultGame.b+1],[successX,joinY],[hitGame.x-2,joinY]],'a');
+    note((successX+hitGame.x)/2,joinY-11,small?'是':'可用','a');
+    across('remaining','fail','e',remaining.l-box.fail.r>=60?'均不可用':'无');
+    merge('remaining','launch','a','可用');
 
     // A direct association supplies its own game ID, bypassing rules and mapping.
     const service=lanes[2].getBoundingClientRect();
