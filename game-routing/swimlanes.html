@@ -121,9 +121,9 @@ body { margin: 0; background: var(--background); }
 #route-page .step.left{left:23%}
 #route-page .step.right{left:73%}
 #route-page .step.decision{border-radius:16px}
-#route-page .service .step[data-step="remaining"]{left:34%;width:56%;max-width:290px}
+#route-page .service .step.attempt{left:36%;width:59%;max-width:305px}
 @media(max-width:540px){
-  #route-page .service .step[data-step="remaining"]{width:59%;left:36%}
+  #route-page .service .step.attempt{left:36%;width:61%}
   #route-page .front .step[data-step="fail"]{width:78%}
 }
 #route-page .edge-label{
@@ -268,17 +268,16 @@ body { margin: 0; background: var(--background); }
     step('rule',2,'em wide decision',small?'有启用的独立规则？':'当前 APPID 有启用的独立规则？');
     step('defaultRule',2,'left branch warn','APPID 101','全平台兜底');
     step('ownRule',2,'right branch em',small?'独立规则':'使用独立规则',small?'本包':'按当前 APPID');
-    step('conditions',2,'wide',small?'顺序匹配条件':'按顺序匹配用户条件',small?'区间含两端':'四项条件均支持单值比较和区间匹配（含两端）',small?'取首条命中':'取首个命中组的厂商，均未命中用本规则默认厂商');
-    step('lookup',2,'wide em',small?'查询映射':'查询游戏映射','入口 ID + 厂商');
-    step('hitGame',2,'right branch em decision',small?'目标厂商':'命中厂商',small?'可用？':'映射可用？');
-    step('defaultGame',2,'left branch warn decision',small?'默认厂商':'本规则默认厂商',small?'可用？':'映射可用？');
-    step('remaining',2,'warn decision',small?'按组序查找':compact?'按启用组顺序查找':'按本规则的启用组顺序查找',small?'本规则启用组':compact?'仅查本规则，忽略用户条件':'从第一组开始，忽略用户条件',small?'忽略用户条件':compact?'厂商去重，取首个可用游戏':'跳过已查厂商，取首个可用游戏',small?'厂商去重':'');
+    step('conditions',2,'wide',small?'筛选启用组':'筛选满足用户条件的启用组',small?'保留所有满足条件的组':'按配置顺序保留所有满足条件的组',small?'可启动才算命中':'用户符合条件且游戏可启动，才算命中');
+    step('lookup',2,'attempt em decision',small?'① 查候选厂商':'① 按组序逐家检查候选厂商',small?'按序查映射':'按入口 ID 和厂商查映射，校验游戏状态',small?'不可用查下一家':'不可用就继续查下一家候选厂商');
+    step('defaultGame',2,'attempt warn decision',small?'② 默认厂商':'② 检查本规则的默认厂商',small?'查映射和状态':'跳过已检查的厂商');
+    step('remaining',2,'attempt warn decision',small?'③ 其余启用组':'③ 按原顺序检查其余启用组',small?'忽略用户条件':'忽略用户条件，从第一组开始',small?'按组序查找':'仅查本规则内尚未校验的厂商',small?'厂商去重':'');
     step('fail',1,'fail',small?'游戏不可用':'提示游戏不可用',small?'结束请求':'结束请求，不调用厂商');
-    step('launch',2,'em wide',small?'请求启动游戏':'按实际游戏 ID 请求启动',small?'实际游戏 ID':'沿用现有厂商接口');
+    step('launch',2,'em wide',small?'请求启动游戏':'按实际游戏 ID 请求启动',small?'仅请求一次':'首个可启动的游戏，只请求一次');
     step('accept',3,'',small?'启动':'启动对应游戏',compact?'厂商参数':'');
     step('reply',3,'',small?'返回':'返回启动结果',small?'启动结果':'');
-    step('return',2,'','返回启动信息',small?'记录归实际游戏 ID':'游戏记录归属实际游戏 ID');
-    step('enter',1,'pass','进入游戏');
+    step('return',2,'','返回启动结果',small?'失败按原接口报错':'启动失败沿用原接口报错，不再换厂商',small?'不再换厂商':'');
+    step('enter',1,'pass','成功进入游戏',small?'记录归实际游戏 ID':'游戏记录归实际进入的游戏 ID');
   }
 
   // A request or response shares a row across lanes. Configuration precedes its first read.
@@ -308,8 +307,8 @@ body { margin: 0; background: var(--background); }
     row(32,'defaultRule','ownRule');
     row(gap,'mapping','conditions');
     row(gap,'lookup');
-    row(small?48:34,'defaultGame','hitGame');
-    row(48,'fail','remaining');
+    row(44,'defaultGame');
+    row(40,'fail','remaining');
     row(44,'launch','accept');
     row(gap,'enter','return','reply');
     board.style.height=Math.ceil(y+inset)+'px';
@@ -364,16 +363,12 @@ body { margin: 0; background: var(--background); }
       const x=Math.max(s.l+5,t.l+5,Math.min(s.r-5,t.r-5,center));
       edge([[x,s.b+1],[x,t.t-2]],c);
       if(!text)return;
-      const end=source==='lookup'?box.hitGame.t:t.t;
       const dx=text.length===1?(small?10:15):(compact?24:40);
-      const stagger=small&&source==='lookup'?(x>s.x?-10:10):0;
-      note(x+(x>s.x?-1:1)*dx,(s.b+end)/2+stagger,text,c);
+      note(x+(x>s.x?-1:1)*dx,(s.b+t.t)/2,text,c);
     }
-    function merge(source,target,c,text){
+    function merge(source,target,c){
       const s=box[source],t=box[target];
-      const y=(s.b+t.t)/2;
       edge([[s.x,s.b+1],[s.x,t.t-2]],c);
-      if(text)note(s.x+(s.x<t.x?1:-1)*(small?15:21),y+(window.innerWidth<320?(s.x<t.x?-10:10):-2),text,c);
     }
 
     // Association data and the user's lobby request are independent inputs to the query.
@@ -413,21 +408,23 @@ body { margin: 0; background: var(--background); }
     merge('defaultRule','conditions','a');
     merge('ownRule','conditions','b');
     down('conditions','lookup');
-    down('lookup','defaultGame','a',compact?'未命中':'条件未命中');
-    down('lookup','hitGame','b',compact?'命中':'条件命中');
-    across('hitGame','defaultGame','a',compact?'否':'不可用');
-    const {defaultGame,hitGame,remaining}=box;
-    const retryX=defaultGame.x-(defaultGame.r-defaultGame.l)*.15;
-    const successX=defaultGame.r-(small?6:12);
-    const joinY=(defaultGame.b+remaining.t)/2;
-    edge([[retryX,defaultGame.b+1],[retryX,remaining.t-2]],'a');
-    note(retryX-(small?10:25),joinY,small?'否':'不可用','a');
-    edge([[hitGame.x,hitGame.b+1],[hitGame.x,launch.t-2]],'b');
-    note(hitGame.x+(small?12:22),joinY,small?'是':'可用','b');
-    edge([[successX,defaultGame.b+1],[successX,joinY],[hitGame.x-2,joinY]],'a');
-    note((successX+hitGame.x)/2,joinY-11,small?'是':'可用','a');
+    const {lookup,defaultGame,remaining}=box;
+    function fallback(s,t,label){
+      edge([[s.x,s.b+1],[t.x,t.t-2]],'a');
+      note(s.x,(s.b+t.t)/2,label,'a');
+    }
+    fallback(lookup,defaultGame,small?'无可用候选':'没有候选或候选均不可用');
+    fallback(defaultGame,remaining,'不可用');
     across('remaining','fail','e',remaining.l-box.fail.r>=60?'均不可用':'无');
-    merge('remaining','launch','a','可用');
+
+    // A usable game at any stage ends the search before the vendor request.
+    const railX=launch.r-Math.max(13,(launch.r-launch.l)*.14);
+    edge([[lookup.r+1,lookup.y],[railX,lookup.y],[railX,launch.t-2]],'b');
+    note((lookup.r+railX)/2,lookup.y-13,small?'有':'命中','b');
+    for(const branch of [defaultGame,remaining]){
+      edge([[branch.r+1,branch.y],[railX-2,branch.y]],'a');
+      note((branch.r+railX)/2,branch.y-13,small?'有':'可用','a');
+    }
 
     // A direct association supplies its own game ID, bypassing rules and mapping.
     const service=lanes[2].getBoundingClientRect();
@@ -438,7 +435,7 @@ body { margin: 0; background: var(--background); }
     across('launch','accept','b',compact?'':accept.l-launch.r>94?'厂商启动参数':'启动参数');
     down('accept','reply','g');
     across('reply','return','b',compact?'':'启动结果');
-    across('return','enter','b',compact?'':'启动信息');
+    across('return','enter','b',compact?'':'启动成功');
   }
   if(window.frameElement?.id==='game-flow'){
     page.classList.add('embedded');
